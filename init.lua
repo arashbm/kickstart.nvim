@@ -854,7 +854,7 @@ require('lazy').setup({
       },
 
       sources = {
-        default = { 'lsp', 'path', 'snippets', 'lazydev', 'copilot' },
+        default = { 'lsp', 'path', 'snippets', 'lazydev', 'buffer', 'copilot' },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
           copilot = {
@@ -980,6 +980,7 @@ require('lazy').setup({
         'yaml',
         'css',
         'rst',
+        'regex',
       },
       -- Autoinstall languages that are not installed
       auto_install = true,
