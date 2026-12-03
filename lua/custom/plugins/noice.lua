@@ -4,6 +4,12 @@ vim.pack.add {
   'https://github.com/folke/noice.nvim',
 }
 
+require('notify').setup {
+  merge_duplicates = true,
+}
+
+vim.notify = require 'notify'
+
 require('noice').setup {
   lsp = {
     override = {

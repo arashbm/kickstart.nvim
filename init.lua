@@ -210,7 +210,6 @@ do
   }
 
   vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
-  vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
   -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -435,7 +434,7 @@ do
   -- Load the colorscheme here.
   -- Like many other themes, this one has different styles, and you could load
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-storm'
+  vim.cmd.colorscheme 'tokyonight-night'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -774,7 +773,6 @@ do
       ---@type lspconfig.settings.lua_ls
       settings = {
         Lua = {
-          completion = { callSnippet = 'Replace' },
           format = { enable = false }, -- Disable formatting (formatting is done by stylua)
         },
       },
@@ -823,16 +821,12 @@ end
 do
   -- [[ Formatting ]]
   vim.pack.add { gh 'stevearc/conform.nvim' }
-  require('conform').setup {
+  require('custom.formatting').setup {
     notify_on_error = false,
     format_on_save = function(bufnr)
       -- You can specify filetypes to autoformat on save here:
       local enabled_filetypes = {
-        lua = true,
-        javascriptreact = true,
-        typescript = true,
-        javascript = true,
-        json = true,
+        -- lua = true,
         -- python = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
@@ -846,12 +840,6 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
-      lua = { 'stylua' },
-      javascriptreact = { 'prettier' },
-      typescript = { 'prettier' },
-      javascript = { 'prettier' },
-      json = { 'prettier' },
-      python = { 'ruff' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
@@ -880,22 +868,12 @@ do
   --    See the README about individual language/framework/plugin snippets:
   --    https://github.com/rafamadriz/friendly-snippets
   --
-  vim.pack.add { gh 'rafamadriz/friendly-snippets' }
-  require('luasnip.loaders.from_vscode').lazy_load()
+  -- vim.pack.add { gh 'rafamadriz/friendly-snippets' }
+  -- require('luasnip.loaders.from_vscode').lazy_load()
 
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
-  vim.pack.add { gh 'fang2hou/blink-copilot', gh 'zbirenbaum/copilot.lua' }
-  require('copilot').setup {
-    server = { type = 'binary' },
-    suggestion = { enabled = false },
-    panel = { enabled = false },
-    filetypes = {
-      markdown = true,
-      sh = function() return not vim.fs.basename(vim.api.nvim_buf_get_name(0)):match '^%.env' end,
-    },
-  }
-  require('blink.cmp').setup {
+  require('custom.completion').setup {
     keymap = {
       -- 'default' (recommended) for mappings similar to built-in completions
       --   <c-y> to accept ([y]es) the completion.
@@ -927,7 +905,7 @@ do
     appearance = {
       -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
       -- Adjusts spacing to ensure icons are aligned
-      nerd_font_variant = 'normal',
+      nerd_font_variant = 'mono',
     },
 
     completion = {
@@ -937,10 +915,7 @@ do
     },
 
     sources = {
-      default = { 'lsp', 'path', 'snippets', 'buffer', 'copilot' },
-      providers = {
-        copilot = { name = 'copilot', module = 'blink-copilot', score_offset = 100, async = true, opts = { max_completions = 3 } },
-      },
+      default = { 'lsp', 'path', 'snippets' },
     },
 
     snippets = { preset = 'luasnip' },
@@ -973,30 +948,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = {
-    'bash',
-    'c',
-    'diff',
-    'html',
-    'lua',
-    'luadoc',
-    'markdown',
-    'markdown_inline',
-    'query',
-    'vim',
-    'vimdoc',
-    'cpp',
-    'python',
-    'tsx',
-    'javascript',
-    'typescript',
-    'elixir',
-    'heex',
-    'yaml',
-    'css',
-    'rst',
-    'regex',
-  }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -1066,13 +1018,11 @@ do
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
   -- require 'kickstart.plugins.autopairs'
-  -- TODO: Verify this module uses vim.pack before enabling.
-  require 'kickstart.plugins.neo-tree'
+  -- require 'kickstart.plugins.neo-tree'
 
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
   --
   -- For independent modules, uncomment the convenience loader:
-  -- TODO: Enable after migrating custom plugin modules from lazy.nvim specs to vim.pack.
   require 'custom.plugins'
   --
   -- `custom.plugins` automatically loads files from that directory, but their
@@ -1085,54 +1035,5 @@ do
   -- require 'custom.plugins.git'
 end
 
-vim.filetype.add {
-  extension = {
-    tpp = 'cpp',
-  },
-}
-
-if vim.g.neovide then
-  vim.g.neovide_refresh_rate_idle = 20
-  vim.g.neovide_floating_blur = true
-  vim.g.neovide_floating_blur_amount_x = 2.0
-  vim.g.neovide_floating_blur_amount_y = 2.0
-
-  vim.g.neovide_floating_shadow = true
-  vim.g.neovide_floating_z_height = 10
-  vim.g.neovide_light_angle_degrees = 45
-  vim.g.neovide_light_radius = 5
-
-  vim.g.neovide_cursor_animation_length = 0.05
-
-  vim.keymap.set({ 'n', 'v' }, '<C-S-C>', '"+y')
-  vim.keymap.set({ 'n', 'v' }, '<C-S-V>', '"+P')
-
-  -- vim.keymap.set('n', '<A-H>', require('smart-splits').resize_left)
-  -- vim.keymap.set('n', '<A-J>', require('smart-splits').resize_down)
-  -- vim.keymap.set('n', '<A-K>', require('smart-splits').resize_up)
-  -- vim.keymap.set('n', '<A-L>', require('smart-splits').resize_right)
-
-  vim.keymap.set({ 'n', 'v' }, '<C-Tab>', '<Cmd>BufferNext<CR>', { noremap = true, silent = true })
-  vim.keymap.set({ 'n', 'v' }, '<C-S-Tab>', '<Cmd>BufferPrevious<CR>', { noremap = true, silent = true })
-
-  vim.keymap.set({ 'n', 'v', 'i', 'c' }, '<F2>', '<Cmd>:enew<CR>', { noremap = true, silent = true })
-  vim.keymap.set({ 'n', 'v', 'i', 'c' }, '<C-F2>', '<Cmd>:vnew<CR>', { noremap = true, silent = true })
-  vim.keymap.set({ 'n', 'v', 'i', 'c' }, '<S-F2>', '<Cmd>:new<CR>', { noremap = true, silent = true })
-
-  -- vim.o.guifont = "Ubuntu Mono:h14"
-end
-
-vim.api.nvim_set_keymap('', '<C-S-V>', '"+P', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('!', '<C-S-V>', '<Cmd>:set paste<CR><C-R>+<Cmd>:set nopaste<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('t', '<C-S-V>', '<C-R>+', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('v', '<C-S-v>', '<C-R>+', { noremap = true, silent = true })
-
-vim.api.nvim_command 'autocmd TermOpen * startinsert' -- starts in insert mode
-vim.api.nvim_command 'autocmd TermOpen * setlocal nonumber' -- no numbers
-vim.api.nvim_command 'autocmd TermEnter * setlocal signcolumn=no' -- no sign column
-
-vim.opt.laststatus = 3
-
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
---
